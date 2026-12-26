@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b13">
+<meta name="description" content="SYSTEM LEVEL — transforme suas tarefas em evolução.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<title>SYSTEM LEVEL</title>
+<style>
+:root{--bg:#080a12;--panel:#111625;--panel2:#171f31;--line:#29354d;--cyan:#70dfff;--purple:#9a7bff;--muted:#9aa8bf;--white:#f3f6ff;--green:#6ee7b7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#202a49 0,transparent 48%),var(--bg);color:var(--white);font:15px system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:#080a12eF;border-bottom:1px solid var(--line);backdrop-filter:blur(12px);padding:14px max(16px,calc((100vw - 1050px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;letter-spacing:2px;color:var(--cyan)}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:3px}
+button,input{font:inherit}button{background:linear-gradient(120deg,#23617b,#5d48a3);border:1px solid #6eb7d4;color:white;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}button.secondary{background:#1a2234;border-color:var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1050px;margin:auto;padding:22px 16px 90px}.hero{border:1px solid #354564;border-radius:18px;padding:22px;background:linear-gradient(130deg,#111d31,#17142d 65%,#102432);position:relative;overflow:hidden}.hero:after{content:"✦";position:absolute;right:28px;top:5px;font-size:110px;color:#8bdfff18}
+.kicker{color:var(--cyan);font-size:11px;letter-spacing:3px;font-weight:800}.hero h1{font-size:clamp(27px,5vw,42px);margin:8px 0}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}.stat b{display:block;font-size:24px}.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.progress{height:10px;background:#252e42;border-radius:20px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));width:0;transition:width .25s}
+nav{display:flex;gap:8px;overflow:auto;margin:18px 0;padding-bottom:5px}nav button{white-space:nowrap}nav button.active{background:linear-gradient(120deg,#23617b,#5d48a3);border-color:var(--cyan)}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.section-title{font-size:18px;margin:0 0 12px}.task{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #253047}.task:last-child{border:0}.task input{accent-color:#70dfff;width:18px;height:18px}.task.done label{text-decoration:line-through;color:#7e8ba2}.task label{flex:1}.xp{color:var(--green);font-size:12px;font-weight:800}
+input[type=text]{background:#0b1020;border:1px solid var(--line);color:white;padding:11px;border-radius:9px;width:100%;margin:5px 0 10px} .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.rank{font-size:26px;color:var(--cyan);font-weight:900}.portal{border:1px solid var(--line);border-radius:13px;padding:15px;margin:10px 0;background:linear-gradient(120deg,#111827,#17152b)}.portal h3{margin:0 0 5px}.tag{font-size:10px;color:var(--cyan);letter-spacing:2px}.hidden{display:none!important}.notice{padding:12px;background:#132334;border:1px solid #28516b;border-radius:10px;color:#c9edff;font-size:13px}
+footer{text-align:center;color:#68758d;font-size:11px;margin-top:25px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}header{padding:12px 15px}.hero{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="brand">SYSTEM LEVEL<small>HUNTER DEVELOPMENT SYSTEM</small></div><button id="installBtn" class="secondary hidden">Instalar app</button></header>
+<main>
+<section class="hero">
+<div class="kicker">SISTEMA ONLINE · CAÇADOR</div>
+<h1 id="greeting">SEU DESPERTAR COMEÇA AGORA</h1>
+<div class="muted">Evolua um pouco todos os dias. Cada missão concluída conta.</div>
+<div class="progress"><i id="bar"></i></div>
+<div class="row"><span id="xpText" class="muted">0 / 100 XP</span><span id="rankText" class="rank" style="text-align:right">RANK E</span></div>
+</section>
+<div class="stats">
+<div class="stat"><span>Nível</span><b id="level">1</b></div><div class="stat"><span>XP total</span><b id="totalXp">0</b></div><div class="stat"><span>Missões feitas</span><b id="doneCount">0</b></div><div class="stat"><span>Sequência</span><b id="streak">0 dias</b></div>
+</div>
+<nav>
+<button class="active" data-tab="home">Painel</button><button data-tab="missions">Missões</button><button data-tab="portals">Portais</button><button data-tab="profile">Perfil</button>
+</nav>
+<section id="home" class="tab">
+<div class="grid">
+<div class="card"><h2 class="section-title">Missões de hoje</h2><div id="todayTasks"></div><button class="secondary" onclick="showTab('missions')">Ver todas as missões</button></div>
+<div class="card"><h2 class="section-title">Atributos</h2><div id="attributes"></div></div>
+</div>
+</section>
+<section id="missions" class="tab hidden">
+<div class="card"><h2 class="section-title">Quadro de missões</h2><p class="muted">Conclua tarefas reais para receber XP. Não precisa fazer tudo em um dia.</p><div id="allTasks"></div><hr style="border-color:var(--line);margin:15px 0"><h3>Nova missão</h3><input id="newTask" type="text" maxlength="70" placeholder="Ex.: estudar por 20 minutos"><div class="row"><input id="newXp" type="text" inputmode="numeric" placeholder="XP (ex.: 20)"><button onclick="addTask()">Adicionar</button></div></div>
+</section>
+<section id="portals" class="tab hidden">
+<div class="card"><div class="tag">ÁREA DE DESAFIOS ESPECIAIS</div><h2 class="section-title">Portais e masmorras</h2><p class="muted">Desafios opcionais para treinar consistência, conhecimento e organização.</p><div id="portalList"></div></div>
+</section>
+<section id="profile" class="tab hidden">
+<div class="card"><div class="tag">REGISTRO DO CAÇADOR</div><h2 class="section-title">Perfil do jogador</h2><label class="muted">Nome do caçador</label><input id="playerName" type="text" maxlength="30" placeholder="Digite seu nome"><label class="muted">Título</label><input id="playerTitle" type="text" maxlength="40" placeholder="O Despertado"><button onclick="saveProfile()">Salvar perfil</button><p class="muted">Seu nível e suas missões são salvos neste dispositivo.</p><button class="secondary" onclick="exportData()">Exportar backup</button> <button class="secondary" onclick="document.getElementById('importFile').click()">Importar backup</button><input id="importFile" class="hidden" type="file" accept="application/json" onchange="importData(event)"><p><button class="secondary" onclick="resetData()">Reiniciar progresso</button></p></div>
+</section>
+<div id="message" class="notice hidden" style="margin-top:14px"></div>
+<footer> SYSTEM LEVEL · Um projeto pessoal de evolução · Seus dados ficam neste dispositivo.</footer>
+</main>
+<script>
+const defaults=[
+{id:1,text:"Planejar as tarefas do dia",xp:15,done:false,kind:"Discipline"},
+{id:2,text:"Estudar algo por 20 minutos",xp:20,done:false,kind:"Intelligence"},
+{id:3,text:"Fazer uma atividade física segura",xp:20,done:false,kind:"Strength"},
+{id:4,text:"Ler algumas páginas de um livro",xp:15,done:false,kind:"Wisdom"},
+{id:5,text:"Organizar o espaço de estudo",xp:10,done:false,kind:"Discipline"},
+{id:6,text:"Praticar uma habilidade",xp:20,done:false,kind:"Speed"}
+];
+let state=load();
+function load(){try{return JSON.parse(localStorage.getItem("systemLevelSave"))||{name:"CAÇADOR",title:"O DESPERTADO",tasks:defaults,totalXp:0,completedIds:[],portals:[]}}catch(e){return {name:"CAÇADOR",title:"O DESPERTADO",tasks:defaults,totalXp:0,completedIds:[],portals:[]}}}
+function save(){localStorage.setItem("systemLevelSave",JSON.stringify(state));render()}
+function level(){return Math.floor(state.totalXp/100)+1}
+function xpInLevel(){return state.totalXp%100}
+function rank(){let l=level();return l>=30?"S":l>=20?"A":l>=12?"B":l>=7?"C":l>=4?"D":"E"}
+function render(){
+ document.getElementById("greeting").textContent=(state.name||"CAÇADOR").toUpperCase();
+ document.getElementById("level").textContent=level();document.getElementById("totalXp").textContent=state.totalXp;
+ document.getElementById("doneCount").textContent=state.tasks.filter(t=>t.done).length;
+ document.getElementById("streak").textContent=(state.streak||0)+" dias";
+ document.getElementById("xpText").textContent=xpInLevel()+" / 100 XP";document.getElementById("rankText").textContent="RANK "+rank();
+ document.getElementById("bar").style.width=xpInLevel()+"%";
+ document.getElementById("playerName").value=state.name||"";document.getElementById("playerTitle").value=state.title||"";
+ const tasks=state.tasks.map(t=>`<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})"><label>${esc(t.text)}</label><span class="xp">+${t.xp} XP</span></div>`).join("");
+ document.getElementById("todayTasks").innerHTML=tasks||"<p class='muted'>Nenhuma missão cadastrada.</p>";
+ document.getElementById("allTasks").innerHTML=tasks;
+ const attrs={Strength:0,Intelligence:0,Discipline:0,Speed:0,Wisdom:0};state.tasks.filter(t=>t.done).forEach(t=>attrs[t.kind]=(attrs[t.kind]||0)+1);
+ document.getElementById("attributes").innerHTML=Object.entries(attrs).map(([k,v])=>`<div style="margin:12px 0"><div class="row"><span>${k}</span><b>${v*5}</b></div><div class="progress"><i style="width:${Math.min(100,v*10)}%"></i></div></div>`).join("");
+ const portals=[["Portal da Disciplina","Conclua 3 missões do quadro.","80 XP",3],["Masmorra do Conhecimento","Conclua 2 missões de estudo ou leitura.","100 XP",2],["Desafio do Despertar","Conclua 5 missões no total.","150 XP",5]];
+ document.getElementById("portalList").innerHTML=portals.map((p,i)=>{let count=i===0?state.tasks.filter(t=>t.done).length:i===1?state.tasks.filter(t=>t.done&&["Intelligence","Wisdom"].includes(t.kind)).length:state.tasks.filter(t=>t.done).length;let done=state.portals.includes(i);let ready=count>=p[3];return `<div class="portal"><div class="tag">RANK ${["E","D","C"][i]}</div><h3>${p[0]}</h3><p class="muted">${p[1]}</p><div class="progress"><i style="width:${Math.min(100,count/p[3]*100)}%"></i></div><div class="row"><span class="xp">${p[2]}</span><button ${(!ready||done)?"disabled":""} onclick="claimPortal(${i})">${done?"Recompensa resgatada":ready?"Resgatar recompensa":count+"/"+p[3]+" objetivos"}</button></div></div>`}).join("");
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toggleTask(id){let t=state.tasks.find(x=>x.id===id);if(!t)return;t.done=!t.done;if(t.done)state.totalXp+=t.xp;else state.totalXp=Math.max(0,state.totalXp-t.xp);save();notify(t.done?"Missão concluída! XP recebido.":"Missão reaberta. XP ajustado.")}
+function addTask(){let input=document.getElementById("newTask"),xp=document.getElementById("newXp"),name=input.value.trim(),n=Math.max(5,Math.min(100,parseInt(xp.value)||15));if(!name){notify("Digite o nome da missão.");return}state.tasks.push({id:Date.now(),text:name,xp:n,done:false,kind:"Discipline"});input.value="";xp.value="";save();notify("Nova missão adicionada!")}
+function claimPortal(i){let awards=[80,100,150];if(state.portals.includes(i))return;state.portals.push(i);state.totalXp+=awards[i];save();notify("Portal concluído! +"+awards[i]+" XP.")}
+function saveProfile(){state.name=document.getElementById("playerName").value.trim()||"CAÇADOR";state.title=document.getElementById("playerTitle").value.trim()||"O DESPERTADO";save();notify("Perfil salvo.")}
+function showTab(id){document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===id))}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+function notify(msg){let el=document.getElementById("message");el.textContent=msg;el.classList.remove("hidden");setTimeout(()=>el.classList.add("hidden"),2600)}
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="system-level-backup.json";a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.tasks)||typeof d.totalXp!=="number")throw Error();state=d;save();notify("Backup importado.")}catch(_){notify("Arquivo de backup inválido.")}};r.readAsText(f)}
+function resetData(){if(confirm("Tem certeza? Todo o progresso local será apagado.")){localStorage.removeItem("systemLevelSave");state=load();render();notify("Progresso reiniciado.")}}
+let deferredPrompt;const installBtn=document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;installBtn.classList.remove("hidden")});
+installBtn.addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installBtn.classList.add("hidden")});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();
+</script>
+</body></html>

@@ -1,0 +1,14 @@
+SYSTEM LEVEL — instalação
+
+1. Extraia o arquivo ZIP.
+2. Para testar rapidamente no computador, abra index.html no navegador.
+3. Para instalar como aplicativo PWA, publique a pasta em um site HTTPS (por exemplo, GitHub Pages).
+4. Abra o endereço HTTPS no Chrome/Edge e use "Instalar app" ou o ícone de instalação da barra de endereço.
+5. No Android, abra o endereço no Chrome e escolha "Instalar app" / "Adicionar à tela inicial".
+6. No iPhone/iPad, abra no Safari, toque em Compartilhar e escolha "Adicionar à Tela de Início".
+
+IMPORTANTE:
+- A instalação PWA exige hospedagem HTTPS ou localhost. Abrir index.html diretamente permite testar, mas não instala o app.
+- O progresso é salvo no armazenamento local do navegador/dispositivo.
+- Para sincronizar entre celular e computador será necessário adicionar autenticação e banco de dados.
+- O app é um projeto original de fantasia sombria/RPG, sem usar personagens ou imagens oficiais de Solo Leveling.
